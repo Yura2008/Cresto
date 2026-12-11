@@ -1,6 +1,11 @@
 package com.nevoit.cresto.feature.widget
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -83,15 +88,7 @@ private data class TodayTodoWidgetColors(
 
 /** Modified for Cresto personal: incomplete tasks due today, overdue or undated. */
 object TodayTodoWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(
-        setOf(
-            DpSize(70.dp, 110.dp),
-            DpSize(110.dp, 110.dp),
-            DpSize(150.dp, 160.dp),
-            DpSize(250.dp, 180.dp),
-            DpSize(250.dp, 250.dp)
-        )
-    )
+    override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repository = GlobalContext.get().get<TodoRepository>()
@@ -128,46 +125,79 @@ private fun List<TodoItemWithSubTodos>.toWidgetState(
     )
 }
 
-// Personal widget: black background, blue title, white count, circle controls.
+// Personal widget V3: proportional layout based on the supplied black/blue reference.
+// Rendering the heading separately lets us fit a real extra-heavy typeface instead of
+// relying on Glance's normal bold font weight.
+private fun referenceHeader(label: String, count: String?, width: Int, height: Int): Bitmap {
+    val bitmap = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.create("sans-serif-black", Typeface.NORMAL), 900, false)
+        style = Paint.Style.FILL_AND_STROKE
+        strokeJoin = Paint.Join.ROUND
+    }
+    fun drawFitted(text: String, left: Float, right: Float, color: Int, alignRight: Boolean) {
+        paint.textSize = 100f
+        val bounds = Rect()
+        paint.getTextBounds(text, 0, text.length, bounds)
+        if (bounds.width() <= 0 || bounds.height() <= 0) return
+        val scale = minOf((right - left) / (bounds.width() + 5f), height * .91f / (bounds.height() + 5f))
+        paint.textSize = 100f * scale
+        paint.strokeWidth = paint.textSize * .032f
+        paint.color = color
+        paint.getTextBounds(text, 0, text.length, bounds)
+        val x = if (alignRight) right - bounds.right - paint.strokeWidth else left - bounds.left + paint.strokeWidth
+        val y = (height - bounds.height()) / 2f - bounds.top
+        canvas.drawText(text, x, y, paint)
+    }
+    if (count == null) {
+        drawFitted(label, 1f, width - 1f, 0xFF2479CB.toInt(), false)
+    } else {
+        drawFitted(label, 1f, width * .79f, 0xFF2479CB.toInt(), false)
+        drawFitted(count, width * .82f, width - 1f, android.graphics.Color.WHITE, true)
+    }
+    return bitmap
+}
+
 @Composable
 private fun TodayTodoWidgetContent(
     context: Context,
     state: TodayTodoWidgetState
 ) {
     val size = LocalSize.current
-    val narrow = size.width < 145.dp
-    val tiny = size.width < 95.dp
-    val titleSize = if (tiny) 15 else if (narrow) 20 else if (size.width >= 230.dp) 30 else 24
-    val blue = ColorProvider(Color(0xFF247CD1))
-    val white = ColorProvider(Color.White)
-    val black = ColorProvider(Color.Black)
+    val width = size.width.value.coerceAtLeast(65f)
+    val height = size.height.value.coerceAtLeast(100f)
+    val narrow = width / height < .72f || width < 105f
+    val horizontalPadding = (width * .064f).coerceAtLeast(5f)
+    val verticalPadding = height * .075f
+    val headingHeight = (height * .158f).coerceIn(17f, 64f)
+    val headerGap = height * .07f
+    val rowHeight = (height * .18f).coerceAtLeast(23f)
+    val circleSize = minOf(width * (if (narrow) .215f else .119f), rowHeight * .75f).coerceAtLeast(16f)
     val titleContext = com.nevoit.cresto.feature.settings.util.personalLocaleContext(context)
+    val title = titleContext.getString(R.string.personal_tasks)
+    val count = if (narrow) null else state.remainingCount.toString()
+    val headerWidthPx = ((width - horizontalPadding * 2f) * 3f).toInt().coerceIn(1, 1200)
+    val headerHeightPx = (headingHeight * 3f).toInt().coerceIn(1, 300)
+    val header = remember(title, count, headerWidthPx, headerHeightPx) {
+        referenceHeader(title, count, headerWidthPx, headerHeightPx)
+    }
+    val white = ColorProvider(Color.White)
     Column(
         modifier = GlanceModifier.fillMaxSize()
-            .background(black).cornerRadius(24.dp)
+            .background(ColorProvider(Color.Black))
+            .cornerRadius((minOf(width, height) * .085f).coerceIn(10f, 28f).dp)
             .clickable(actionStartActivity<MainActivity>())
-            .padding(if (tiny) 7.dp else 12.dp),
+            .padding(horizontal = horizontalPadding.dp, vertical = verticalPadding.dp),
         verticalAlignment = Alignment.Vertical.Top
     ) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Vertical.CenterVertically
-        ) {
-            Text(
-                text = titleContext.getString(R.string.personal_tasks),
-                style = TextStyle(color = blue, fontSize = titleSize.sp, fontWeight = FontWeight.Bold),
-                modifier = GlanceModifier.defaultWeight(),
-                maxLines = 1
-            )
-            if (!narrow) {
-                Text(
-                    text = state.remainingCount.toString(),
-                    style = TextStyle(color = white, fontSize = titleSize.sp, fontWeight = FontWeight.Bold),
-                    maxLines = 1
-                )
-            }
-        }
-        Spacer(GlanceModifier.height(if (tiny) 5.dp else 10.dp))
+        Image(
+            provider = ImageProvider(header),
+            contentDescription = if (count == null) title else "$title $count",
+            contentScale = ContentScale.FillBounds,
+            modifier = GlanceModifier.fillMaxWidth().height(headingHeight.dp)
+        )
+        Spacer(GlanceModifier.height(headerGap.dp))
         if (state.todos.isEmpty()) {
             Text(
                 text = titleContext.getString(R.string.personal_empty),
@@ -179,10 +209,10 @@ private fun TodayTodoWidgetContent(
                 itemsIndexed(items = state.todos, itemId = { _, todo -> todo.id.toLong() }) { _, todo ->
                     val pending = todo.id in state.pendingTodoIds
                     Row(
-                        modifier = GlanceModifier.fillMaxWidth().padding(vertical = if (tiny) 2.dp else 4.dp),
+                        modifier = GlanceModifier.fillMaxWidth().height(rowHeight.dp),
                         verticalAlignment = Alignment.Vertical.CenterVertically
                     ) {
-                        val circle = GlanceModifier.size(if (tiny) 23.dp else 30.dp)
+                        val circle = GlanceModifier.size(circleSize.dp)
                         Image(
                             provider = ImageProvider(if (pending) R.drawable.personal_circle_checked else R.drawable.personal_circle_open),
                             contentDescription = titleContext.getString(R.string.reminder_notification_action_complete),
@@ -190,10 +220,10 @@ private fun TodayTodoWidgetContent(
                                 actionRunCallback<CompleteTodayTodoAction>(actionParametersOf(TodoIdKey to todo.id))
                             )
                         )
-                        Spacer(GlanceModifier.width(if (tiny) 4.dp else 8.dp))
+                        Spacer(GlanceModifier.width((width * .04f).coerceAtLeast(4f).dp))
                         Text(
                             text = todo.title,
-                            style = TextStyle(color = white, fontSize = (if (tiny) 11 else 13).sp),
+                            style = TextStyle(color = white, fontSize = (rowHeight * .29f).coerceIn(10f, 17f).sp),
                             maxLines = if (narrow) 2 else 1,
                             modifier = GlanceModifier.defaultWeight().clickable(
                                 actionStartActivity<DetailActivity>(actionParametersOf(TodoIdKey to todo.id))
