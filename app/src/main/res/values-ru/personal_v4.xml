@@ -1,0 +1,11 @@
+<resources>
+    <string name="personal_widget_transparency">Прозрачность виджета</string>
+    <string name="personal_widget_transparency_hint">0&#37; — чёрный фон, 100&#37; — прозрачный</string>
+    <string name="personal_attachment_title">Прикреплённое изображение</string>
+    <string name="personal_attachment_add">Добавить фото из галереи</string>
+    <string name="personal_attachment_replace">Заменить</string>
+    <string name="personal_attachment_share">Поделиться</string>
+    <string name="personal_attachment_remove">Удалить</string>
+    <string name="personal_attachment_saving">Сохранение изображения…</string>
+    <string name="personal_attachment_error">Не удалось сохранить или открыть изображение. Выберите фото до 15 МБ.</string>
+</resources>

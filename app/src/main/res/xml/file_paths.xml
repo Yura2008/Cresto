@@ -3,4 +3,5 @@
     <cache-path
         name="shared_images"
         path="shared_images/" />
+    <files-path name="task_attachments" path="task_attachments/" />
 </paths>

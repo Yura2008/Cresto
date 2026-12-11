@@ -185,7 +185,7 @@ private fun TodayTodoWidgetContent(
     val white = ColorProvider(Color.White)
     Column(
         modifier = GlanceModifier.fillMaxSize()
-            .background(ColorProvider(Color.Black))
+            .background(ColorProvider(Color.Black.copy(alpha = 1f - WidgetTransparency.get(context) / 100f)))
             .cornerRadius((minOf(width, height) * .085f).coerceIn(10f, 28f).dp)
             .clickable(actionStartActivity<MainActivity>())
             .padding(horizontal = horizontalPadding.dp, vertical = verticalPadding.dp),

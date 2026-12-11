@@ -1,6 +1,7 @@
 package com.nevoit.cresto.data.todo
 
 import androidx.room.withTransaction
+import com.nevoit.cresto.data.todo.attachment.TaskAttachments
 import com.nevoit.cresto.data.statistics.DailyStat
 import com.nevoit.cresto.data.todo.backup.RepeatRuleBackupDto
 import com.nevoit.cresto.data.todo.backup.SubTodoBackupDto
@@ -452,6 +453,7 @@ class TodoRepository(
         deletedTodos.map { it.id }
             .chunked(SQLITE_BIND_PARAMETER_CHUNK_SIZE)
             .forEach { chunk -> todoDao.hardDeleteByIds(chunk) }
+        deletedTodos.forEach { TaskAttachments.remove(it) }
     }
 
     suspend fun deleteExpiredRecentlyDeleted(now: LocalDateTime = LocalDateTime.now()): Int {
@@ -460,9 +462,11 @@ class TodoRepository(
         if (expiredTodos.isEmpty()) return 0
 
         expiredTodos.forEach { deleteCalendarEventIfPresent(it) }
-        return expiredTodos.map { it.id }
+        val removed = expiredTodos.map { it.id }
             .chunked(SQLITE_BIND_PARAMETER_CHUNK_SIZE)
             .sumOf { ids -> todoDao.hardDeleteRecentlyDeletedByIds(ids, cutoff) }
+        expiredTodos.forEach { if (todoDao.getTodoWithSubTodosByIdIncludingDeletedSnapshot(it.id) == null) TaskAttachments.remove(it) }
+        return removed
     }
 
     suspend fun updateCompletedStatusByIds(
@@ -721,8 +725,10 @@ class TodoRepository(
     }
 
     suspend fun deleteAll() {
-        todoDao.getAllTodosSnapshot().forEach { deleteCalendarEventIfPresent(it) }
+        val oldTodos = todoDao.getAllTodosSnapshot()
+        oldTodos.forEach { deleteCalendarEventIfPresent(it) }
         todoDao.deleteAllTodos()
+        oldTodos.forEach { TaskAttachments.remove(it) }
         todoDao.deleteAllRepeatRules()
     }
 
@@ -881,7 +887,8 @@ class TodoRepository(
                     generatedFromTodoId = it.generatedFromTodoId,
                     occurrenceEditedAt = it.occurrenceEditedAt?.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                     groupId = it.groupId,
-                    deletedAt = it.deletedAt?.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                    deletedAt = it.deletedAt?.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+                    attachmentBase64 = TaskAttachments.exportBase64(it)
                 )
             },
             subTodos = subTodos.map {
@@ -994,6 +1001,11 @@ class TodoRepository(
                     deletedAt = todoDto.deletedAt?.let(LocalDateTime::parse)
                 )
             ).toInt()
+            if (todoDto.attachmentBase64 != null) {
+                todoDao.getTodoWithSubTodosByIdIncludingDeletedSnapshot(newTodoId)?.todoItem?.let {
+                    TaskAttachments.importBase64(it, todoDto.attachmentBase64)
+                }
+            }
             importedTodoIds += newTodoId
             todoIdMap[todoDto.id] = newTodoId
 

@@ -236,6 +236,9 @@ fun AppearanceScreen(settingsViewModel: SettingsViewModel = viewModel()) {
                     Text(stringResource(R.string.continuous_transitions))
                 }
             }
+            item {
+                com.nevoit.cresto.feature.widget.WidgetTransparencyControl()
+            }
             NoPaddingSection(header = { stringResource(R.string.app_icon) }) {
                 Row {
                     CompositionLocalProvider(LocalOverscrollFactory provides overscrollFactory) {

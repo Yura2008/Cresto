@@ -547,6 +547,10 @@ fun DetailScreen(
                         )
                         VGap()
                     }
+                    item(key = "personal_attachment") {
+                        TaskAttachmentCard(currentItem.todoItem)
+                        VGap()
+                    }
                     item(key = "information") {
                         CompositionLocalProvider(
                             LocalContentColor provides AppColors.contentVariant

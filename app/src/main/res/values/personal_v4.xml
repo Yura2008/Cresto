@@ -1,0 +1,11 @@
+<resources>
+    <string name="personal_widget_transparency">Widget transparency</string>
+    <string name="personal_widget_transparency_hint">0&#37; = black background · 100&#37; = transparent</string>
+    <string name="personal_attachment_title">Attached image</string>
+    <string name="personal_attachment_add">Add image from gallery</string>
+    <string name="personal_attachment_replace">Replace</string>
+    <string name="personal_attachment_share">Share</string>
+    <string name="personal_attachment_remove">Remove</string>
+    <string name="personal_attachment_saving">Saving image…</string>
+    <string name="personal_attachment_error">Could not save or open image. Choose a valid image up to 15 MB.</string>
+</resources>

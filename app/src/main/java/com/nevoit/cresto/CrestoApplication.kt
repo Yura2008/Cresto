@@ -21,6 +21,7 @@ class CrestoApplication : Application() {
         super.onCreate()
         ShizukuProvider.requestBinderForNonProviderProcess(this)
         MMKV.initialize(this)
+        com.nevoit.cresto.data.todo.attachment.TaskAttachments.initialize(this)
         TodoReminderNotifications.createChannel(this)
         ScreenExtractNotifications.createChannel(this)
         ShareExtractNotifications.createChannel(this)

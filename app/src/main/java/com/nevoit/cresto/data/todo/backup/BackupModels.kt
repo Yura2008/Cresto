@@ -36,7 +36,8 @@ data class TodoBackupDto(
     val generatedFromTodoId: Int? = null,
     val occurrenceEditedAt: String? = null, // ISO_LOCAL_DATE_TIME
     val groupId: Int? = null,
-    val deletedAt: String? = null // ISO_LOCAL_DATE_TIME
+    val deletedAt: String? = null, // ISO_LOCAL_DATE_TIME
+    val attachmentBase64: String? = null
 )
 
 @Serializable

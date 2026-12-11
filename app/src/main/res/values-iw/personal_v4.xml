@@ -1,0 +1,11 @@
+<resources>
+    <string name="personal_widget_transparency">שקיפות הווידג׳ט</string>
+    <string name="personal_widget_transparency_hint">0&#37; — רקע שחור, 100&#37; — שקוף</string>
+    <string name="personal_attachment_title">תמונה מצורפת</string>
+    <string name="personal_attachment_add">הוספת תמונה מהגלריה</string>
+    <string name="personal_attachment_replace">החלפה</string>
+    <string name="personal_attachment_share">שיתוף</string>
+    <string name="personal_attachment_remove">הסרה</string>
+    <string name="personal_attachment_saving">שומר תמונה…</string>
+    <string name="personal_attachment_error">לא ניתן לשמור או לפתוח את התמונה. יש לבחור תמונה תקינה עד 15MB.</string>
+</resources>

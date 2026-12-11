@@ -147,18 +147,19 @@ class TodoAlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val attachment = todo?.let { com.nevoit.cresto.data.todo.attachment.TaskAttachments.thumbnail(it, 1000) }
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_alarm)
             .setContentTitle(title)
             .setContentText(contentText)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
+            .setStyle(if (attachment != null) NotificationCompat.BigPictureStyle().bigPicture(attachment).setSummaryText(contentText) else NotificationCompat.BigTextStyle().bigText(contentText))
             .setContentIntent(openPendingIntent)
             .setAutoCancel(!persistent)
             .setOngoing(persistent)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setSound(soundUri)
             .setVibrate(vibrationPattern)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setVisibility(if (attachment != null) NotificationCompat.VISIBILITY_PRIVATE else NotificationCompat.VISIBILITY_PUBLIC)
             .setSilent(false)
             .setPriority(
                 if (strong) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_HIGH
