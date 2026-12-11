@@ -84,11 +84,12 @@ object PendingTasksSummary {
             manager.cancel(ID)
             return
         }
-        val title = context.getString(R.string.personal_summary_title, tasks.size)
+        val localized = com.nevoit.cresto.feature.settings.util.personalLocaleContext(context)
+        val title = localized.getString(R.string.personal_summary_title, tasks.size)
         val names = tasks.take(5).map { it.title }
         val style = NotificationCompat.InboxStyle().setBigContentTitle(title)
         names.forEach { style.addLine(it) }
-        if (tasks.size > names.size) style.setSummaryText(context.getString(R.string.personal_more, tasks.size - names.size))
+        if (tasks.size > names.size) style.setSummaryText(localized.getString(R.string.personal_more, tasks.size - names.size))
         val open = PendingIntent.getActivity(context, ID,
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

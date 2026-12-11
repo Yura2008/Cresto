@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.glance.ColorFilter
+import androidx.glance.LocalSize
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -84,7 +85,9 @@ private data class TodayTodoWidgetColors(
 object TodayTodoWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(
         setOf(
+            DpSize(70.dp, 110.dp),
             DpSize(110.dp, 110.dp),
+            DpSize(150.dp, 160.dp),
             DpSize(250.dp, 180.dp),
             DpSize(250.dp, 250.dp)
         )
@@ -125,75 +128,25 @@ private fun List<TodoItemWithSubTodos>.toWidgetState(
     )
 }
 
-@Composable
-private fun rememberTodayTodoWidgetColors(context: Context): TodayTodoWidgetColors {
-    val dynamicColor = SettingsManager.isUseDynamicColorState.value
-    val customPrimaryEnabled = SettingsManager.isCustomPrimaryColorEnabledState.value
-    val themePrimaryColorArgb = SettingsManager.themePrimaryColorState.intValue
-
-    return remember(context, dynamicColor, customPrimaryEnabled, themePrimaryColorArgb) {
-        val lightColors = resolveAppColors(
-            context = context,
-            isDark = false,
-            dynamicColor = dynamicColor,
-            customPrimaryEnabled = customPrimaryEnabled,
-            themePrimaryColorArgb = themePrimaryColorArgb
-        )
-        val darkColors = resolveAppColors(
-            context = context,
-            isDark = true,
-            dynamicColor = dynamicColor,
-            customPrimaryEnabled = customPrimaryEnabled,
-            themePrimaryColorArgb = themePrimaryColorArgb
-        )
-        TodayTodoWidgetColors(
-            background = DayNightColorProvider(
-                day = lightColors.background,
-                night = darkColors.background
-            ),
-            content = DayNightColorProvider(
-                day = lightColors.content,
-                night = darkColors.content
-            ),
-            scrimBold = DayNightColorProvider(
-                day = lightColors.scrimBold,
-                night = darkColors.scrimBold
-            ),
-            primary = DayNightColorProvider(
-                day = lightColors.primary,
-                night = darkColors.primary
-            )
-        )
-    }
-}
-
+// Personal widget: black background, blue title, white count, circle controls.
 @Composable
 private fun TodayTodoWidgetContent(
     context: Context,
     state: TodayTodoWidgetState
 ) {
-    val colors = rememberTodayTodoWidgetColors(context)
-
-    fun textStyle(
-        color: ColorProvider = colors.content,
-        size: Int = 14,
-        weight: FontWeight? = null
-    ) = TextStyle(
-        color = color,
-        fontSize = size.sp,
-        fontWeight = weight
-    )
-
+    val size = LocalSize.current
+    val narrow = size.width < 145.dp
+    val tiny = size.width < 95.dp
+    val titleSize = if (tiny) 15 else if (narrow) 20 else if (size.width >= 230.dp) 30 else 24
+    val blue = ColorProvider(Color(0xFF247CD1))
+    val white = ColorProvider(Color.White)
+    val black = ColorProvider(Color.Black)
+    val titleContext = com.nevoit.cresto.feature.settings.util.personalLocaleContext(context)
     Column(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .background(colors.background)
-            .cornerRadius(24.dp)
-            .clickable(
-                onClick = actionStartActivity<MainActivity>(),
-                rippleOverride = R.drawable.widget_ripple
-            )
-            .padding(10.dp),
+        modifier = GlanceModifier.fillMaxSize()
+            .background(black).cornerRadius(24.dp)
+            .clickable(actionStartActivity<MainActivity>())
+            .padding(if (tiny) 7.dp else 12.dp),
         verticalAlignment = Alignment.Vertical.Top
     ) {
         Row(
@@ -201,107 +154,51 @@ private fun TodayTodoWidgetContent(
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             Text(
-                text = context.getString(R.string.personal_tasks),
-                style = textStyle(
-                    color = colors.primary,
-                    size = 16,
-                    weight = FontWeight.Medium
-                ),
+                text = titleContext.getString(R.string.personal_tasks),
+                style = TextStyle(color = blue, fontSize = titleSize.sp, fontWeight = FontWeight.Bold),
                 modifier = GlanceModifier.defaultWeight(),
                 maxLines = 1
             )
-            Text(
-                text = state.remainingCount.toString(),
-                style = textStyle(
-                    color = colors.content,
-                    size = 16,
-                    weight = FontWeight.Bold
-                ),
-                maxLines = 1
-            )
+            if (!narrow) {
+                Text(
+                    text = state.remainingCount.toString(),
+                    style = TextStyle(color = white, fontSize = titleSize.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1
+                )
+            }
         }
-
-        Spacer(modifier = GlanceModifier.height(6.dp))
-
+        Spacer(GlanceModifier.height(if (tiny) 5.dp else 10.dp))
         if (state.todos.isEmpty()) {
             Text(
-                text = context.getString(R.string.personal_empty),
-                style = textStyle(color = colors.primary, size = 13)
+                text = titleContext.getString(R.string.personal_empty),
+                style = TextStyle(color = white, fontSize = 12.sp),
+                maxLines = 2
             )
         } else {
-            LazyColumn(
-                modifier = GlanceModifier
-                    .fillMaxWidth()
-                    .defaultWeight()
-            ) {
-                itemsIndexed(
-                    items = state.todos,
-                    itemId = { _, todo -> todo.id.toLong() }
-                ) { index, todo ->
-                    val isPending = todo.id in state.pendingTodoIds
-                    val flagColor = getFlagColor(todo.flag)
-                    Column(
-                        modifier = GlanceModifier.fillMaxWidth()
+            LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                itemsIndexed(items = state.todos, itemId = { _, todo -> todo.id.toLong() }) { _, todo ->
+                    val pending = todo.id in state.pendingTodoIds
+                    Row(
+                        modifier = GlanceModifier.fillMaxWidth().padding(vertical = if (tiny) 2.dp else 4.dp),
+                        verticalAlignment = Alignment.Vertical.CenterVertically
                     ) {
-                        Row(
-                            modifier = GlanceModifier
-                                .fillMaxWidth()
-                                .clickable(
-                                    onClick = actionStartActivity<DetailActivity>(
-                                        actionParametersOf(TodoIdKey to todo.id)
-                                    ),
-                                    rippleOverride = R.drawable.widget_ripple
-                                ),
-                            verticalAlignment = Alignment.Vertical.CenterVertically
-                        ) {
-                            CheckBox(
-                                checked = isPending,
-                                onCheckedChange = if (isPending) {
-                                    null
-                                } else {
-                                    actionRunCallback<CompleteTodayTodoAction>(
-                                        actionParametersOf(TodoIdKey to todo.id)
-                                    )
-                                },
-                                checkedColor = colors.primary,
-                                uncheckedColor = colors.scrimBold
+                        val circle = GlanceModifier.size(if (tiny) 23.dp else 30.dp)
+                        Image(
+                            provider = ImageProvider(if (pending) R.drawable.personal_circle_checked else R.drawable.personal_circle_open),
+                            contentDescription = titleContext.getString(R.string.reminder_notification_action_complete),
+                            modifier = if (pending) circle else circle.clickable(
+                                actionRunCallback<CompleteTodayTodoAction>(actionParametersOf(TodoIdKey to todo.id))
                             )
-                            Spacer(modifier = GlanceModifier.width(8.dp))
-                            Text(
-                                text = todo.title,
-                                style = textStyle(size = 13),
-                                maxLines = 1,
-                                modifier = GlanceModifier.defaultWeight()
+                        )
+                        Spacer(GlanceModifier.width(if (tiny) 4.dp else 8.dp))
+                        Text(
+                            text = todo.title,
+                            style = TextStyle(color = white, fontSize = (if (tiny) 11 else 13).sp),
+                            maxLines = if (narrow) 2 else 1,
+                            modifier = GlanceModifier.defaultWeight().clickable(
+                                actionStartActivity<DetailActivity>(actionParametersOf(TodoIdKey to todo.id))
                             )
-                            if (flagColor != Color.Transparent) {
-                                Spacer(modifier = GlanceModifier.width(4.dp))
-                                Image(
-                                    provider = ImageProvider(R.drawable.ic_flag_fill),
-                                    contentDescription = context.getString(R.string.flag),
-                                    colorFilter = ColorFilter.tint(
-                                        DayNightColorProvider(
-                                            day = flagColor,
-                                            night = flagColor
-                                        )
-                                    ),
-                                    modifier = GlanceModifier.size(20.dp)
-                                )
-                            }
-                        }
-
-                        if (index < state.todos.lastIndex) {
-                            Spacer(modifier = GlanceModifier.height(4.dp))
-                            Image(
-                                provider = ImageProvider(R.drawable.widget_row_divider),
-                                contentDescription = null,
-                                contentScale = ContentScale.FillBounds,
-                                modifier = GlanceModifier
-                                    .fillMaxWidth()
-                                    .padding(start = 32.dp)
-                                    .height(2.dp)
-                            )
-                            Spacer(modifier = GlanceModifier.height(4.dp))
-                        }
+                        )
                     }
                 }
             }

@@ -150,8 +150,10 @@ fun GeneralScreen(settingsViewModel: SettingsViewModel = viewModel()) {
     val systemLanguageText = stringResource(R.string.system_language)
     val englishText = stringResource(R.string.english)
     val simplifiedChineseText = stringResource(R.string.simplified_chinese)
+    val russianText = "Русский"
     val currentLanguageText = when (selectedLanguageTag) {
         AppLocaleManager.ENGLISH -> englishText
+        AppLocaleManager.RUSSIAN -> russianText
         AppLocaleManager.SIMPLIFIED_CHINESE -> simplifiedChineseText
         else -> systemLanguageText
     }
@@ -160,6 +162,7 @@ fun GeneralScreen(settingsViewModel: SettingsViewModel = viewModel()) {
         systemLanguageText,
         englishText,
         simplifiedChineseText,
+        russianText,
         context
     ) {
         listOf(
@@ -177,6 +180,11 @@ fun GeneralScreen(settingsViewModel: SettingsViewModel = viewModel()) {
                 onClick = {
                     AppLocaleManager.setLanguageTag(context, AppLocaleManager.ENGLISH)
                 }
+            ),
+            SelectiveMenuItemData(
+                text = russianText,
+                isSelected = { selectedLanguageTag == AppLocaleManager.RUSSIAN },
+                onClick = { AppLocaleManager.setLanguageTag(context, AppLocaleManager.RUSSIAN) }
             ),
             SelectiveMenuItemData(
                 text = simplifiedChineseText,
