@@ -1,0 +1,8 @@
+<resources>
+    <string name="personal_tasks">Tasks</string>
+    <string name="personal_widget_description">See unfinished tasks due today, overdue or without a date</string>
+    <string name="personal_empty">All caught up</string>
+    <string name="personal_summary_channel">Pending tasks</string>
+    <string name="personal_summary_title">%1$d tasks to do</string>
+    <string name="personal_more">+%1$d more</string>
+</resources>

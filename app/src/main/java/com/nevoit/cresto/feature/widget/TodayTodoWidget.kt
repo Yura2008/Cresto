@@ -80,7 +80,7 @@ private data class TodayTodoWidgetColors(
     val primary: ColorProvider
 )
 
-/** A view of the incomplete todos due today. */
+/** Modified for Cresto personal: incomplete tasks due today, overdue or undated. */
 object TodayTodoWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(
         setOf(
@@ -92,7 +92,7 @@ object TodayTodoWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repository = GlobalContext.get().get<TodoRepository>()
-        val todayTodos = repository.getTodosByDate(LocalDate.now())
+        val todayTodos = repository.allTodos
         val initialTodos = todayTodos.first()
 
         provideContent {
@@ -114,9 +114,9 @@ private fun List<TodoItemWithSubTodos>.toWidgetState(
 ): TodayTodoWidgetState {
     val todos = asSequence()
         .map { it.todoItem }
-        .filterNot { it.isCompleted }
+        .filter { !it.isCompleted && it.deletedAt == null && (it.dueDate == null || !it.dueDate.isAfter(LocalDate.now())) }
         .sortedWith(compareByDescending<TodoItem> { it.isPinned }
-            .thenByDescending { it.creationDateTime })
+            .thenBy { it.dueDate ?: LocalDate.MAX }.thenByDescending { it.creationDateTime })
         .toList()
     return TodayTodoWidgetState(
         todos = todos,
@@ -193,7 +193,7 @@ private fun TodayTodoWidgetContent(
                 onClick = actionStartActivity<MainActivity>(),
                 rippleOverride = R.drawable.widget_ripple
             )
-            .padding(16.dp),
+            .padding(10.dp),
         verticalAlignment = Alignment.Vertical.Top
     ) {
         Row(
@@ -201,7 +201,7 @@ private fun TodayTodoWidgetContent(
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             Text(
-                text = context.getString(R.string.today),
+                text = context.getString(R.string.personal_tasks),
                 style = textStyle(
                     color = colors.primary,
                     size = 16,
@@ -221,11 +221,11 @@ private fun TodayTodoWidgetContent(
             )
         }
 
-        Spacer(modifier = GlanceModifier.height(10.dp))
+        Spacer(modifier = GlanceModifier.height(6.dp))
 
         if (state.todos.isEmpty()) {
             Text(
-                text = context.getString(R.string.today_widget_empty),
+                text = context.getString(R.string.personal_empty),
                 style = textStyle(color = colors.primary, size = 13)
             )
         } else {
@@ -269,7 +269,7 @@ private fun TodayTodoWidgetContent(
                             Spacer(modifier = GlanceModifier.width(8.dp))
                             Text(
                                 text = todo.title,
-                                style = textStyle(size = 14),
+                                style = textStyle(size = 13),
                                 maxLines = 1,
                                 modifier = GlanceModifier.defaultWeight()
                             )

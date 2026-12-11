@@ -1,0 +1,8 @@
+<resources>
+    <string name="personal_tasks">משימות</string>
+    <string name="personal_widget_description">משימות פתוחות להיום, באיחור או ללא תאריך</string>
+    <string name="personal_empty">אין משימות פתוחות</string>
+    <string name="personal_summary_channel">משימות פתוחות</string>
+    <string name="personal_summary_title">%1$d משימות לביצוע</string>
+    <string name="personal_more">+%1$d נוספות</string>
+</resources>

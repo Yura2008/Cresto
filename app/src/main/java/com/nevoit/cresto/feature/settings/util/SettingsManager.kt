@@ -55,7 +55,7 @@ object SettingsManager {
         mutableStateOf(mmkv.decodeBool(KEY_CUSTOM_PRIMARY_COLOR_ENABLED, false))
     val isUseDynamicColorState = mutableStateOf(mmkv.decodeBool(KEY_USE_DYNAMIC_COLOR, false))
     val isLiteModeState = mutableStateOf(mmkv.decodeBool(KEY_LITE_MODE, false))
-    val isLiquidGlassState = mutableStateOf(mmkv.decodeBool(KEY_LIQUID_GLASS, false))
+    val isLiquidGlassState = mutableStateOf(mmkv.decodeBool(KEY_LIQUID_GLASS, true))
     val isContinuousTransitionsEnabledState =
         mutableStateOf(mmkv.decodeBool(KEY_CONTINUOUS_TRANSITIONS, true))
     val sortOptionState =
@@ -86,7 +86,7 @@ object SettingsManager {
     val isAutoAddToSystemCalendarState =
         mutableStateOf(mmkv.decodeBool(KEY_AUTO_ADD_TO_SYSTEM_CALENDAR, false))
     val isCheckUpdatesOnStartupState =
-        mutableStateOf(mmkv.decodeBool(KEY_CHECK_UPDATES_ON_STARTUP, true))
+        mutableStateOf(mmkv.decodeBool(KEY_CHECK_UPDATES_ON_STARTUP, false))
     val appIconState = mutableStateOf(
         mmkv.decodeString(KEY_APP_ICON, AppIconManager.AppIcon.DEFAULT.name)
             ?.let { name ->
@@ -120,7 +120,7 @@ object SettingsManager {
         }
 
     var isLiquidGlass: Boolean
-        get() = mmkv.decodeBool(KEY_LIQUID_GLASS, false)
+        get() = mmkv.decodeBool(KEY_LIQUID_GLASS, true)
         set(value) {
             mmkv.encode(KEY_LIQUID_GLASS, value)
             isLiquidGlassState.value = value
@@ -262,7 +262,7 @@ object SettingsManager {
         }
 
     var isCheckUpdatesOnStartup: Boolean
-        get() = mmkv.decodeBool(KEY_CHECK_UPDATES_ON_STARTUP, true)
+        get() = mmkv.decodeBool(KEY_CHECK_UPDATES_ON_STARTUP, false)
         set(value) {
             mmkv.encode(KEY_CHECK_UPDATES_ON_STARTUP, value)
             isCheckUpdatesOnStartupState.value = value

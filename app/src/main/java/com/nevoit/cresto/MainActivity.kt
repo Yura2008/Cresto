@@ -69,6 +69,18 @@ class MainActivity : AppCompatActivity() {
         intent.removeExtra(ScreenExtractEvents.EXTRA_ERROR_MESSAGE)
     }
 
+    override fun onResume() {
+        super.onResume()
+        com.nevoit.cresto.data.todo.reminder.PendingTasksSummary.refresh(this)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_POST_NOTIFICATIONS) {
+            com.nevoit.cresto.data.todo.reminder.PendingTasksSummary.refresh(this)
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         lifecycleScope.launch {

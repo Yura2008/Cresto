@@ -52,7 +52,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.nevoit.cresto"
+        applicationId = "com.nevoit.cresto.personal"
         minSdk = 30
         targetSdk = 37
         versionCode = vCodeProvider.get()
@@ -60,7 +60,7 @@ android {
         buildConfigField(
             "String",
             "UPDATE_MANIFEST_URL",
-            "\"https://nevodev.github.io/cresto/update/latest.json\""
+            "\"https://yura2008.github.io/Cresto/update/latest.json\""
         )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

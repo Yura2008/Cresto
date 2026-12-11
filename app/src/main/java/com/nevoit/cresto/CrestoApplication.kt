@@ -31,5 +31,6 @@ class CrestoApplication : Application() {
             modules(appModule)
         }
         RecentlyDeletedCleanupScheduler.schedule(this)
+        com.nevoit.cresto.data.todo.reminder.PendingTasksSummary.start(this)
     }
 }

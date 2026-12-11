@@ -216,7 +216,7 @@
         <receiver
             android:name=".feature.widget.TodayTodoWidgetReceiver"
             android:exported="true"
-            android:label="@string/today_widget_name">
+            android:label="@string/personal_tasks">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

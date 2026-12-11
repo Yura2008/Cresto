@@ -1,0 +1,8 @@
+<resources>
+    <string name="personal_tasks">Задачи</string>
+    <string name="personal_widget_description">Незавершённые задачи на сегодня, просроченные и без даты</string>
+    <string name="personal_empty">Все задачи выполнены</string>
+    <string name="personal_summary_channel">Незавершённые задачи</string>
+    <string name="personal_summary_title">Задач осталось: %1$d</string>
+    <string name="personal_more">Ещё %1$d</string>
+</resources>
